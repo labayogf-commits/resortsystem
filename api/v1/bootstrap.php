@@ -119,15 +119,24 @@ function api_db(): PDO
     $name = getenv('RESORT_DB_NAME') ?: 'resort_system';
     $user = getenv('RESORT_DB_USER') ?: 'root';
     $password = getenv('RESORT_DB_PASSWORD') ?: '';
+    $dsn = "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4";
+    $options = [
+        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+        PDO::ATTR_EMULATE_PREPARES => false,
+    ];
+    $sslCa = getenv('RESORT_DB_SSL_CA');
+    if ($sslCa !== false && $sslCa !== '') {
+        $options[PDO::MYSQL_ATTR_SSL_CA] = $sslCa;
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+    } elseif (filter_var(getenv('RESORT_DB_SSL') ?: 'false', FILTER_VALIDATE_BOOLEAN)) {
+        $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = false;
+    }
     $pdo = new PDO(
-        "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
+        $dsn,
         $user,
         $password,
-        [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]
+        $options
     );
     return $pdo;
 }

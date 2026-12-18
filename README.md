@@ -16,37 +16,30 @@ The app opens to the resort homepage. Guests can browse rooms and submit reserva
 - Let signed-in guests submit service requests and let admins track and update their status
 - Store records centrally in MySQL through a PHP JSON API
 
-## XAMPP setup
+## Render deployment
 
-1. Start Apache and MySQL in the XAMPP Control Panel. On Linux, run `sudo /opt/lampp/lampp start`.
-2. Import `api/database/schema.sql` using phpMyAdmin. It creates the `resort_system` database, guest/admin account and session tables, reservations with billing fields, service request tracking, guest sign-in activity log, and sample rooms. For an existing installation, run these migrations once in order: `20261022_reservation_payment.sql`, `20261022_billing.sql`, then `20261022_service_requests.sql`.
-3. The API defaults to XAMPP's local `root` account with a blank password. Set `RESORT_DB_HOST`, `RESORT_DB_NAME`, `RESORT_DB_USER`, and `RESORT_DB_PASSWORD` in the PHP environment if your MySQL settings differ.
-4. Check the API in a browser at `http://localhost/resort%20system/api/v1/rooms.php`. It should return JSON.
+The Render Docker service serves the PHP API. Configure these variables in the Render service environment using the values from your managed MySQL provider: `RESORT_DB_HOST`, `RESORT_DB_PORT`, `RESORT_DB_NAME`, `RESORT_DB_USER`, and `RESORT_DB_PASSWORD`. For a TLS-required MySQL service, set `RESORT_DB_SSL=true`; preferably provide its CA file in the container and set `RESORT_DB_SSL_CA` to that file path so the server certificate is verified. Never commit database credentials. Apply `api/database/schema.sql` to a new database, or apply the required SQL migrations to an existing database.
 
-## Docker setup (PHP API and MySQL)
+Create a Render Web Service from this repository using the Docker runtime. The included Dockerfile listens on port 10000. Once deployed, verify `https://resortsystem.onrender.com/api/v1/rooms.php` returns JSON. Set Flutter's `API_BASE_URL` compile-time define to `https://resortsystem.onrender.com/api/v1` when building the app. The `.env` file is local-only; Render does not read it, so configure variables in the Render dashboard.
 
-Docker Compose starts the PHP API on port 8080 and initializes MySQL from `api/database/schema.sql` on the first run. Set `RESORT_DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` to strong values in a local `.env` file before starting it, then run `docker compose up --build -d`. Check `http://localhost:8080/api/v1/rooms.php`. The Flutter app can use `http://YOUR-SERVER:8080/api/v1` as `API_BASE_URL`.
-
-The database is stored in the `resort_db_data` volume. Schema changes to an existing volume must be applied as migrations; the initialization SQL only runs when the volume is empty. This Compose setup does not configure HTTPS or secure the API for public exposure; put it behind a properly configured HTTPS reverse proxy before using it over the public internet.
+For local Docker development, Compose starts the API at `http://localhost:8080/api/v1` and a MySQL container initialized from `api/database/schema.sql` on first run. Its database is stored in the `resort_db_data` volume.
 
 ## Run Flutter
 
-With Flutter installed and XAMPP running, run these commands from the project folder:
+With Flutter installed, run these commands from the project folder:
 
 ```sh
 flutter pub get
 flutter run -d chrome
 ```
 
-The web build uses `http://localhost/resort%20system/api/v1` by default. Android emulator builds use `http://10.0.2.2/resort%20system/api/v1`. A physical phone cannot use either address to reach the computer: use the computer's LAN IPv4 address instead. Connect the phone and computer to the same Wi-Fi, start XAMPP, allow Apache through the computer firewall, and first verify `http://YOUR-PC-IP/resort%20system/api/v1/rooms.php` in the phone browser. Then launch Flutter with that same address:
+To point a build to the Render API, pass its URL at compile time:
 
 ```sh
-flutter run -d <device-id> --dart-define=API_BASE_URL=http://YOUR-PC-IP/resort%20system/api/v1
+flutter run -d <device-id> --dart-define=API_BASE_URL=https://resortsystem.onrender.com/api/v1
 ```
 
-This workspace also includes a VS Code launch profile named **Resort System on phone (LAN API)**, currently set to `192.168.254.141`. Select it in Run and Debug to launch the phone app with the API address. Update the address in `.vscode/launch.json` if the computer's LAN IP changes.
-
-For Flutter web viewed on a phone, build/run with the same `API_BASE_URL` and bind the web server to `0.0.0.0` so the phone can load it through the computer's IP. The Android manifest allows cleartext HTTP for local development only; use HTTPS and proper access control before exposing the API beyond a trusted development network.
+The API base URL defaults to the Render endpoint. An explicit `--dart-define=API_BASE_URL=...` overrides it. A Flutter web build can be deployed as a separate static site if the Render Docker service only hosts the PHP API.
 
 ## Source layout
 
