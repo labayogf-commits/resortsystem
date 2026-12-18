@@ -61,8 +61,8 @@ class ResortApi {
   String get _baseUrl => _configuredUrl.isNotEmpty
       ? _configuredUrl.replaceFirst(RegExp(r'/$'), '')
       : kIsWeb
-      ? 'http://localhost/resort%20system/api/v1'
-      : 'http://10.0.2.2/resort%20system/api/v1';
+      ? 'https://resortsystem.onrender.com/api/v1'
+      : 'https://resortsystem.onrender.com/api/v1';
 
   Future<GuestProfile> guestAuth({
     required String action,
