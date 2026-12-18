@@ -115,11 +115,12 @@ function api_db(): PDO
         return $pdo;
     }
     $host = getenv('RESORT_DB_HOST') ?: '127.0.0.1';
+    $port = getenv('RESORT_DB_PORT') ?: '3306';
     $name = getenv('RESORT_DB_NAME') ?: 'resort_system';
     $user = getenv('RESORT_DB_USER') ?: 'root';
     $password = getenv('RESORT_DB_PASSWORD') ?: '';
     $pdo = new PDO(
-        "mysql:host={$host};dbname={$name};charset=utf8mb4",
+        "mysql:host={$host};port={$port};dbname={$name};charset=utf8mb4",
         $user,
         $password,
         [

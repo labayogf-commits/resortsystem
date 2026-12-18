@@ -23,6 +23,12 @@ The app opens to the resort homepage. Guests can browse rooms and submit reserva
 3. The API defaults to XAMPP's local `root` account with a blank password. Set `RESORT_DB_HOST`, `RESORT_DB_NAME`, `RESORT_DB_USER`, and `RESORT_DB_PASSWORD` in the PHP environment if your MySQL settings differ.
 4. Check the API in a browser at `http://localhost/resort%20system/api/v1/rooms.php`. It should return JSON.
 
+## Docker setup (PHP API and MySQL)
+
+Docker Compose starts the PHP API on port 8080 and initializes MySQL from `api/database/schema.sql` on the first run. Set `RESORT_DB_PASSWORD` and `MYSQL_ROOT_PASSWORD` to strong values in a local `.env` file before starting it, then run `docker compose up --build -d`. Check `http://localhost:8080/api/v1/rooms.php`. The Flutter app can use `http://YOUR-SERVER:8080/api/v1` as `API_BASE_URL`.
+
+The database is stored in the `resort_db_data` volume. Schema changes to an existing volume must be applied as migrations; the initialization SQL only runs when the volume is empty. This Compose setup does not configure HTTPS or secure the API for public exposure; put it behind a properly configured HTTPS reverse proxy before using it over the public internet.
+
 ## Run Flutter
 
 With Flutter installed and XAMPP running, run these commands from the project folder:

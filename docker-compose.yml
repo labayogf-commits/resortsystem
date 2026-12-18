@@ -1,0 +1,34 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8080:80"
+    environment:
+      RESORT_DB_HOST: db
+      RESORT_DB_NAME: resort_system
+      RESORT_DB_USER: resort
+      RESORT_DB_PASSWORD: ${RESORT_DB_PASSWORD:-change-this-password}
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: resort_system
+      MYSQL_USER: resort
+      MYSQL_PASSWORD: ${RESORT_DB_PASSWORD:-change-this-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-change-root-password}
+    volumes:
+      - resort_db_data:/var/lib/mysql
+      - ./api/database/schema.sql:/docker-entrypoint-initdb.d/001-schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+volumes:
+  resort_db_data:
