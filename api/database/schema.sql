@@ -1,9 +1,3 @@
-CREATE DATABASE IF NOT EXISTS resort_system
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-
-USE resort_system;
-
 CREATE TABLE IF NOT EXISTS guest_accounts (
   id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   full_name VARCHAR(120) NOT NULL,
