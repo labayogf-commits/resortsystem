@@ -9,5 +9,6 @@ ENV APACHE_DOCUMENT_ROOT=/var/www/html
 WORKDIR /var/www/html
 
 COPY api/ /var/www/html/api/
+COPY api/index.php /var/www/html/index.php
 
 EXPOSE 10000
