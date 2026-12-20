@@ -51,6 +51,9 @@ set_exception_handler(static function (Throwable $error): void {
     ) {
         $message = 'Database update needed. Import api/database/migrations/20261022_reservation_payment.sql in phpMyAdmin.';
     }
+    if ($error instanceof PDOException && (int) ($error->errorInfo[1] ?? 0) === 1146) {
+        $message = 'Database setup needed. Import api/database/schema.sql into the database configured by RESORT_DB_NAME.';
+    }
     if ($status >= 500) {
         error_log((string) $error);
     }
